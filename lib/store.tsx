@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useState } from "react";
-import { deviceService } from "./api";
+import { deviceService, cardService, logService } from "./api";
 import {
   INITIAL_CARDS,
   INITIAL_DRAWERS,
@@ -19,6 +19,8 @@ interface StoreCtx {
   toasts: Toast[];
 
   fetchDrawers: () => Promise<void>;
+  fetchCards: () => Promise<void>;
+  fetchLogs: () => Promise<void>;
   addDrawer: (drawer: Omit<Drawer, "id" | "createdAt" | "updatedAt">) => string;
   updateDrawer: (id: string, patch: Partial<Drawer>) => void;
   deleteDrawer: (id: string) => void;
@@ -32,7 +34,6 @@ interface StoreCtx {
 
   addToast: (msg: string, type?: Toast["type"]) => void;
   removeToast: (id: string) => void;
-
 }
 
 const StoreContext = createContext<StoreCtx | null>(null);
@@ -40,30 +41,27 @@ const StoreContext = createContext<StoreCtx | null>(null);
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [drawers, setDrawers] = useState<Drawer[]>(INITIAL_DRAWERS);
   const [cards, setCards] = useState<RFIDCard[]>(INITIAL_CARDS);
-  const [accessLogs, setAccessLogs] =
-    useState<AccessLog[]>(INITIAL_ACCESS_LOGS);
-  const [systemLogs, setSystemLogs] =
-    useState<SystemLog[]>(INITIAL_SYSTEM_LOGS);
+  const [accessLogs, setAccessLogs] = useState<AccessLog[]>(INITIAL_ACCESS_LOGS);
+  const [systemLogs, setSystemLogs] = useState<SystemLog[]>(INITIAL_SYSTEM_LOGS);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   // ─── Drawers ──────────────────────────────────────────────────────────────
-const fetchDrawers = useCallback(async () => {
-  try {
-    const apiDrawers = await deviceService.getAll(); // Get data from endpoint
-    
-    setDrawers((prev) => {
-
-      // Smart merge -> mock data and real data !!DON'T REMOVE!!
-      const existingIds = new Set(INITIAL_DRAWERS.map(d => d.id));
-      const uniqueApiDrawers = apiDrawers.filter(d => !existingIds.has(d.id));
+  const fetchDrawers = useCallback(async () => {
+    try {
+      const apiDrawers = await deviceService.getAll(); // Get data from endpoint
       
-      return [...INITIAL_DRAWERS, ...uniqueApiDrawers];
-    });
-  } catch (error) {
-    console.error("Fetch error:", error);
-    addToast("Nepodařilo se načíst nová data", "error");
-  }
-}, []);
+      setDrawers((prev) => {
+        // Smart merge -> mock data and real data !!DON'T REMOVE!!
+        const existingIds = new Set(INITIAL_DRAWERS.map(d => d.id));
+        const uniqueApiDrawers = apiDrawers.filter(d => !existingIds.has(d.id));
+        
+        return [...INITIAL_DRAWERS, ...uniqueApiDrawers];
+      });
+    } catch (error) {
+      console.error("Fetch error:", error);
+      addToast("Nepodařilo se načíst nová data", "error");
+    }
+  }, []);
 
   const addDrawer = useCallback(
     (data: Omit<Drawer, "id" | "createdAt" | "updatedAt">): string => {
@@ -96,6 +94,21 @@ const fetchDrawers = useCallback(async () => {
   }, []);
 
   // ─── Cards ────────────────────────────────────────────────────────────────
+  const fetchCards = useCallback(async () => {
+    try {
+      const apiCards = await cardService.getAll();
+      setCards((prev) => {
+        // Smart merge -> mock data and real data !!DON'T REMOVE!!
+        const existingIds = new Set(INITIAL_CARDS.map(c => c.id));
+        const uniqueApiCards = apiCards.filter(c => !existingIds.has(c.id));
+        
+        return [...INITIAL_CARDS, ...uniqueApiCards];
+      });
+    } catch (error) {
+      console.error("Fetch cards error:", error);
+    }
+  }, []);
+
   const addCard = useCallback(
     (data: Omit<RFIDCard, "id" | "createdAt" | "updatedAt">) => {
       const now = new Date().toISOString();
@@ -122,6 +135,29 @@ const fetchDrawers = useCallback(async () => {
   }, []);
 
   // ─── Logs ─────────────────────────────────────────────────────────────────
+  const fetchLogs = useCallback(async () => {
+    try {
+      const apiAccess = await logService.getAccessLogs();
+      const apiSystem = await logService.getSystemLogs();
+      
+      setAccessLogs((prev) => {
+        // Smart merge -> mock data and real data !!DON'T REMOVE!!
+        const existingIds = new Set(INITIAL_ACCESS_LOGS.map(l => l.id));
+        const uniqueApiLogs = apiAccess.filter(l => !existingIds.has(l.id));
+        return [...INITIAL_ACCESS_LOGS, ...uniqueApiLogs];
+      });
+
+      setSystemLogs((prev) => {
+        // Smart merge -> mock data and real data !!DON'T REMOVE!!
+        const existingIds = new Set(INITIAL_SYSTEM_LOGS.map(l => l.id));
+        const uniqueApiLogs = apiSystem.filter(l => !existingIds.has(l.id));
+        return [...INITIAL_SYSTEM_LOGS, ...uniqueApiLogs];
+      });
+    } catch (error) {
+      console.error("Fetch logs error:", error);
+    }
+  }, []);
+
   const addAccessLog = useCallback((log: Omit<AccessLog, "id">) => {
     setAccessLogs((prev) => [{ ...log, id: uid() }, ...prev]);
   }, []);
@@ -156,6 +192,8 @@ const fetchDrawers = useCallback(async () => {
         systemLogs,
         toasts,
         fetchDrawers,
+        fetchCards,
+        fetchLogs,
         addDrawer,
         updateDrawer,
         deleteDrawer,

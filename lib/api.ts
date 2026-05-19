@@ -1,4 +1,4 @@
-import { Drawer } from "./types";
+import { Drawer, RFIDCard, AccessLog, SystemLog } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_LOCAL_API_URL;
 
@@ -47,4 +47,78 @@ export const deviceService = {
 
     return response.json();
   },
+};
+
+export const cardService = {
+  async getAll(): Promise<RFIDCard[]> {
+    const response = await fetch(`${API_BASE}/cards`);
+    if (!response.ok) throw new Error("Failed to fetch cards");
+    
+    const json = await response.json();
+    const data = json.fetchedCards || json;
+    
+    return data.map((c: any): RFIDCard => ({
+      id: c._id || c.id,
+      cardId: c.cardId,
+      note: c.note,
+      isAuthorized: c.isAuthorized,
+      lastUsed: c.lastUsed,
+      drawerId: c.drawerId,
+      createdAt: c.createdAt,
+      updatedAt: c.updatedAt
+    }));
+  },
+
+  async create(payload: { cardId: string; note: string; isAuthorized: boolean; drawerId: string }) {
+    const response = await fetch(`${API_BASE}/cards`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) throw new Error("Failed to create card");
+    return response.json();
+  },
+
+  async delete(id: string) {
+    const response = await fetch(`${API_BASE}/cards/${id}`, {
+      method: "DELETE"
+    });
+    if (!response.ok) throw new Error("Failed to delete card");
+    return response.json();
+  }
+};
+
+export const logService = {
+  async getAccessLogs(): Promise<AccessLog[]> {
+    const response = await fetch(`${API_BASE}/logs/access`);
+    if (!response.ok) throw new Error("Failed to fetch access logs");
+    
+    const json = await response.json();
+    const data = json.fetchedLogs || json;
+    
+    return data.map((l: any): AccessLog => ({
+      id: l._id || l.id,
+      cardId: l.cardId,
+      timestamp: l.timestamp,
+      result: l.result,
+      incidentType: l.incidentType,
+      drawerId: l.drawerId
+    }));
+  },
+
+  async getSystemLogs(): Promise<SystemLog[]> {
+    const response = await fetch(`${API_BASE}/logs/system`);
+    if (!response.ok) throw new Error("Failed to fetch system logs");
+    
+    const json = await response.json();
+    const data = json.fetchedLogs || json;
+    
+    return data.map((l: any): SystemLog => ({
+      id: l._id || l.id,
+      timestamp: l.timestamp,
+      type: l.type,
+      message: l.message,
+      drawerId: l.drawerId
+    }));
+  }
 };
