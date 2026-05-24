@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { fmtDate } from "@/lib/mockDb";
@@ -14,26 +14,31 @@ interface Props {
 }
 
 export default function CardsTab({ drawerId, isOnline }: Props) {
-  const { cards, deleteCard, addToast, addSystemLog } = useStore();
+  const { fetchCards, cards, deleteCard, addToast } = useStore();
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [editCard, setEditCard] = useState<typeof cards[0] | null>(null);
+  const [editCard, setEditCard] = useState<(typeof cards)[0] | null>(null);
   const [deleteCardId, setDeleteCardId] = useState<string | null>(null);
 
   const drawerCards = cards.filter((c) => c.drawerId === drawerId);
   const cardToDelete = drawerCards.find((c) => c.id === deleteCardId);
 
+  //todo fix this into correct addLog api func
   function handleDeleteConfirm() {
-    if (!cardToDelete) return;
-    deleteCard(cardToDelete.id);
-    addSystemLog({
-      timestamp: new Date().toISOString(),
-      type: "warning",
-      message: `Karta smazána – ${cardToDelete.cardId}`,
-      drawerId,
-    });
-    addToast(`Karta ${cardToDelete.cardId} byla smazána.`, "warning");
-    setDeleteCardId(null);
+    // if (!cardToDelete) return;
+    // deleteCard(cardToDelete.id);
+    // addLog({
+    //   timestamp: new Date().toISOString(),
+    //   type: "warning",
+    //   message: `Karta smazána – ${cardToDelete.cardId}`,
+    //   drawerId,
+    // });
+    // addToast(`Karta ${cardToDelete.cardId} byla smazána.`, "warning");
+    // setDeleteCardId(null);
   }
+
+  useEffect(() => {
+    fetchCards(drawerId);
+  }, []);
 
   return (
     <div>
@@ -51,7 +56,9 @@ export default function CardsTab({ drawerId, isOnline }: Props) {
       {drawerCards.length === 0 ? (
         <div className="text-center py-16 text-slate-400">
           <div className="text-4xl mb-3">💳</div>
-          <p className="text-sm">Žádné karty nejsou přiřazeny k tomuto šuplíku</p>
+          <p className="text-sm">
+            Žádné karty nejsou přiřazeny k tomuto šuplíku
+          </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -67,20 +74,33 @@ export default function CardsTab({ drawerId, isOnline }: Props) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {drawerCards.map((card) => (
-                <tr key={card.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-4 py-3.5 font-mono text-sm font-semibold text-slate-800">{card.cardId}</td>
-                  <td className="px-4 py-3.5 text-sm text-slate-600 max-w-[200px] truncate">{card.note || <span className="text-slate-300 italic">—</span>}</td>
+                <tr
+                  key={card.id}
+                  className="hover:bg-slate-50 transition-colors"
+                >
+                  <td className="px-4 py-3.5 font-mono text-sm font-semibold text-slate-800">
+                    {card.cardId}
+                  </td>
+                  <td className="px-4 py-3.5 text-sm text-slate-600 max-w-[200px] truncate">
+                    {card.note || (
+                      <span className="text-slate-300 italic">—</span>
+                    )}
+                  </td>
                   <td className="px-4 py-3.5">
-                    <span className={cn(
-                      "inline-flex px-2.5 py-1 rounded-full text-xs font-semibold",
-                      card.isAuthorized
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-red-50 text-red-700"
-                    )}>
+                    <span
+                      className={cn(
+                        "inline-flex px-2.5 py-1 rounded-full text-xs font-semibold",
+                        card.isAuthorized
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-red-50 text-red-700",
+                      )}
+                    >
                       {card.isAuthorized ? "Povolena" : "Zakázána"}
                     </span>
                   </td>
-                  <td className="px-4 py-3.5 text-sm text-slate-400 font-mono">{fmtDate(card.lastUsed)}</td>
+                  <td className="px-4 py-3.5 text-sm text-slate-400 font-mono">
+                    {fmtDate(card.lastUsed)}
+                  </td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-1">
                       <button
@@ -92,14 +112,20 @@ export default function CardsTab({ drawerId, isOnline }: Props) {
                       </button>
                       <button
                         onClick={() => {
-                          if (!isOnline) { addToast("Nelze smazat kartu v offline režimu.", "error"); return; }
+                          if (!isOnline) {
+                            addToast(
+                              "Nelze smazat kartu v offline režimu.",
+                              "error",
+                            );
+                            return;
+                          }
                           setDeleteCardId(card.id);
                         }}
                         className={cn(
                           "p-1.5 rounded-lg transition-colors",
                           isOnline
                             ? "text-red-400 hover:text-red-600 hover:bg-red-50"
-                            : "text-slate-200 cursor-not-allowed"
+                            : "text-slate-200 cursor-not-allowed",
                         )}
                         title={isOnline ? "Smazat" : "Nedostupné offline"}
                       >
