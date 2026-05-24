@@ -37,7 +37,6 @@ export interface RFIDCard {
   updatedAt: string;
 }
 
-
 export interface Log {
   id: string;
   timestamp: string;
@@ -46,6 +45,7 @@ export interface Log {
   event: string;
   message: string;
   drawerId: string;
+  cardId: string | undefined | null; 
 }
 
 export interface Toast {
