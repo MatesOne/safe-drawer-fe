@@ -50,8 +50,8 @@ export const deviceService = {
 };
 
 export const cardService = {
-  async getAll(): Promise<RFIDCard[]> {
-    const response = await fetch(`${API_BASE}/cards`);
+  async getAll(drawerId : string): Promise<RFIDCard[]> {
+    const response = await fetch(`${API_BASE}/cards/${drawerId}`);
     if (!response.ok) throw new Error("Failed to fetch cards");
     
     const json = await response.json();
