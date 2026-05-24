@@ -5,22 +5,22 @@ import { deviceService, cardService, logService } from "./api";
 import {
   INITIAL_CARDS,
   INITIAL_DRAWERS,
-  INITIAL_ACCESS_LOGS,
-  INITIAL_SYSTEM_LOGS,
+  INITIAL_LOGS,
   uid,
 } from "./mockDb";
-import { Drawer, RFIDCard, AccessLog, SystemLog, Toast } from "./types";
+import { Drawer, RFIDCard, Log, Toast } from "./types"; 
 
 interface StoreCtx {
   drawers: Drawer[];
   cards: RFIDCard[];
-  accessLogs: AccessLog[];
-  systemLogs: SystemLog[];
+  logs: Log[];
   toasts: Toast[];
 
   fetchDrawers: () => Promise<void>;
+  fetchDrawerById: (drawerId: string) => Promise<void>;
   fetchCards: (id: string) => Promise<void>;
-  fetchLogs: () => Promise<void>;
+  fetchLogs: (drawerId: string) => Promise<void>; 
+
   addDrawer: (drawer: Omit<Drawer, "id" | "createdAt" | "updatedAt">) => string;
   updateDrawer: (id: string, patch: Partial<Drawer>) => void;
   deleteDrawer: (id: string) => void;
@@ -29,8 +29,7 @@ interface StoreCtx {
   updateCard: (id: string, patch: Partial<RFIDCard>) => void;
   deleteCard: (id: string) => void;
 
-  addAccessLog: (log: Omit<AccessLog, "id">) => void;
-  addSystemLog: (log: Omit<SystemLog, "id">) => void;
+  addLog: (log: Omit<Log, "id">) => void; 
 
   addToast: (msg: string, type?: Toast["type"]) => void;
   removeToast: (id: string) => void;
@@ -41,25 +40,58 @@ const StoreContext = createContext<StoreCtx | null>(null);
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [drawers, setDrawers] = useState<Drawer[]>(INITIAL_DRAWERS);
   const [cards, setCards] = useState<RFIDCard[]>(INITIAL_CARDS);
-  const [accessLogs, setAccessLogs] = useState<AccessLog[]>(INITIAL_ACCESS_LOGS);
-  const [systemLogs, setSystemLogs] = useState<SystemLog[]>(INITIAL_SYSTEM_LOGS);
+  const [logs, setLogs] = useState<Log[]>(INITIAL_LOGS); 
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   // ─── Drawers ──────────────────────────────────────────────────────────────
   const fetchDrawers = useCallback(async () => {
     try {
-      const apiDrawers = await deviceService.getAll(); // Get data from endpoint
-      
+      const apiDrawers = await deviceService.getAll();
+
       setDrawers((prev) => {
-        // Smart merge -> mock data and real data !!DON'T REMOVE!!
-        const existingIds = new Set(INITIAL_DRAWERS.map(d => d.id));
-        const uniqueApiDrawers = apiDrawers.filter(d => !existingIds.has(d.id));
-        
+        const existingIds = new Set(INITIAL_DRAWERS.map((d) => d.id));
+        const uniqueApiDrawers = apiDrawers.filter(
+          (d) => !existingIds.has(d.id),
+        );
+
         return [...INITIAL_DRAWERS, ...uniqueApiDrawers];
       });
     } catch (error) {
       console.error("Fetch error:", error);
       addToast("Nepodařilo se načíst nová data", "error");
+    }
+  }, []);
+
+  const fetchDrawerById = useCallback(async (drawerId: string) => {
+    try {
+      const fetchedDrawer = await deviceService.getOne(drawerId);
+
+      setDrawers((prev) => {
+        const exists = prev.find((d) => d.id === drawerId);
+        if (exists) {
+          return prev.map((d) => (d.id === drawerId ? fetchedDrawer : d));
+        } else {
+          return [...prev, fetchedDrawer];
+        }
+      });
+    } catch (error) {
+      console.warn(
+        "API failed, falling back to mock data for drawer:",
+        drawerId,
+      );
+
+      const mockDrawer = INITIAL_DRAWERS.find((d) => d.id === drawerId);
+
+      if (mockDrawer) {
+        setDrawers((prev) => {
+          const exists = prev.find((d) => d.id === drawerId);
+          if (exists) {
+            return prev.map((d) => (d.id === drawerId ? mockDrawer : d));
+          } else {
+            return [...prev, mockDrawer];
+          }
+        });
+      }
     }
   }, []);
 
@@ -89,19 +121,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const deleteDrawer = useCallback((id: string) => {
     setDrawers((prev) => prev.filter((d) => d.id !== id));
     setCards((prev) => prev.filter((c) => c.drawerId !== id));
-    setAccessLogs((prev) => prev.filter((l) => l.drawerId !== id));
-    setSystemLogs((prev) => prev.filter((l) => l.drawerId !== id));
+    setLogs((prev) => prev.filter((l) => l.drawerId !== id));
   }, []);
 
   // ─── Cards ────────────────────────────────────────────────────────────────
   const fetchCards = useCallback(async (drawerId: string) => {
     try {
       const apiCards = await cardService.getAll(drawerId);
+      if (!apiCards) return;
+
       setCards((prev) => {
-        // Smart merge -> mock data and real data !!DON'T REMOVE!!
-        const existingIds = new Set(INITIAL_CARDS.map(c => c.id));
-        const uniqueApiCards = apiCards.filter(c => !existingIds.has(c.id));
-        
+        const existingIds = new Set(INITIAL_CARDS.map((c) => c.id));
+        const uniqueApiCards = apiCards.filter((c) => !existingIds.has(c.id));
+
         return [...INITIAL_CARDS, ...uniqueApiCards];
       });
     } catch (error) {
@@ -135,35 +167,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // ─── Logs ─────────────────────────────────────────────────────────────────
-  const fetchLogs = useCallback(async () => {
+  const fetchLogs = useCallback(async (drawerId: string) => {
     try {
-      const apiAccess = await logService.getAccessLogs();
-      const apiSystem = await logService.getSystemLogs();
-      
-      setAccessLogs((prev) => {
-        // Smart merge -> mock data and real data !!DON'T REMOVE!!
-        const existingIds = new Set(INITIAL_ACCESS_LOGS.map(l => l.id));
-        const uniqueApiLogs = apiAccess.filter(l => !existingIds.has(l.id));
-        return [...INITIAL_ACCESS_LOGS, ...uniqueApiLogs];
-      });
+      const apiLogs = await logService.getLogs(drawerId);
 
-      setSystemLogs((prev) => {
+      setLogs((prev) => {
         // Smart merge -> mock data and real data !!DON'T REMOVE!!
-        const existingIds = new Set(INITIAL_SYSTEM_LOGS.map(l => l.id));
-        const uniqueApiLogs = apiSystem.filter(l => !existingIds.has(l.id));
-        return [...INITIAL_SYSTEM_LOGS, ...uniqueApiLogs];
+        const existingIds = new Set(INITIAL_LOGS.map((l) => l.id));
+        const uniqueApiLogs = apiLogs.filter((l) => !existingIds.has(l.id));
+
+        return [...INITIAL_LOGS, ...uniqueApiLogs];
       });
     } catch (error) {
       console.error("Fetch logs error:", error);
     }
   }, []);
 
-  const addAccessLog = useCallback((log: Omit<AccessLog, "id">) => {
-    setAccessLogs((prev) => [{ ...log, id: uid() }, ...prev]);
-  }, []);
-
-  const addSystemLog = useCallback((log: Omit<SystemLog, "id">) => {
-    setSystemLogs((prev) => [{ ...log, id: uid() }, ...prev]);
+  const addLog = useCallback((log: Omit<Log, "id">) => {
+    setLogs((prev) => [{ ...log, id: uid() }, ...prev]);
   }, []);
 
   // ─── Toasts ───────────────────────────────────────────────────────────────
@@ -188,10 +209,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       value={{
         drawers,
         cards,
-        accessLogs,
-        systemLogs,
+        logs,
         toasts,
         fetchDrawers,
+        fetchDrawerById,
         fetchCards,
         fetchLogs,
         addDrawer,
@@ -200,8 +221,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         addCard,
         updateCard,
         deleteCard,
-        addAccessLog,
-        addSystemLog,
+        addLog,
         addToast,
         removeToast,
       }}

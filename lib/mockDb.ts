@@ -1,4 +1,4 @@
-import { Drawer, RFIDCard, AccessLog, SystemLog } from "./types";
+import { Drawer, RFIDCard } from "./types";
 
 export function uid(): string {
   return Math.random().toString(36).slice(2, 10).toUpperCase();
@@ -141,86 +141,78 @@ export const INITIAL_CARDS: RFIDCard[] = [
   },
 ];
 
-export const INITIAL_ACCESS_LOGS: AccessLog[] = [
+import { Log } from "./types";
+
+export const INITIAL_LOGS: Log[] = [
   {
     id: "L001",
-    cardId: "A1B2C3D4",
-    timestamp: "2026-04-25T14:30:00Z",
-    result: "success",
     drawerId: "DRW-001",
+    event: "RFID_SCAN_GRANTED",
+    type: "success",
+    level: "access",
+    message: "Přístup povolen – karta A1B2C3D4",
+    timestamp: "2026-04-25T14:30:00Z",
+    cardId: "A1B2C3D4",
   },
   {
     id: "L002",
-    cardId: "I9J0K1L2",
-    timestamp: "2026-04-25T14:25:00Z",
-    result: "denied",
     drawerId: "DRW-001",
+    event: "RFID_SCAN_DENIED",
+    type: "warning",
+    level: "access",
+    message: "Přístup zamítnut – neautorizovaná karta I9J0K1L2",
+    timestamp: "2026-04-25T14:25:00Z",
+    cardId: "I9J0K1L2",
   },
   {
     id: "L003",
-    cardId: "E5F6G7H8",
-    timestamp: "2026-04-25T09:15:00Z",
-    result: "success",
     drawerId: "DRW-001",
+    event: "RFID_SCAN_GRANTED",
+    type: "success",
+    level: "access",
+    message: "Přístup povolen – karta E5F6G7H8",
+    timestamp: "2026-04-25T09:15:00Z",
+    cardId: "E5F6G7H8",
   },
   {
     id: "L004",
-    cardId: "Q7R8S9T0",
-    timestamp: "2026-04-25T09:10:00Z",
-    result: "incident",
-    incidentType: "forcedOpening",
     drawerId: "DRW-002",
+    event: "SECURITY_INCIDENT",
+    type: "error",
+    level: "access",
+    message: "Detekován incident – pokus o vniknutí neznámou kartou Q7R8S9T0",
+    timestamp: "2026-04-25T09:10:00Z",
+    cardId: "Q7R8S9T0",
   },
   {
     id: "L005",
-    cardId: "M3N4O5P6",
-    timestamp: "2026-04-24T16:30:00Z",
-    result: "success",
     drawerId: "DRW-002",
+    event: "RFID_SCAN_GRANTED",
+    type: "success",
+    level: "access",
+    message: "Přístup povolen – karta M3N4O5P6",
+    timestamp: "2026-04-24T16:30:00Z",
+    cardId: "M3N4O5P6",
   },
   {
     id: "L006",
-    cardId: "remote_unlock",
-    timestamp: "2026-04-24T16:45:00Z",
-    result: "success",
     drawerId: "DRW-003",
-  },
-];
-
-export const INITIAL_SYSTEM_LOGS: SystemLog[] = [
-  {
-    id: "S001",
-    timestamp: "2026-04-25T14:30:00Z",
-    type: "info",
-    message: "Přístup povolen – karta A1B2C3D4",
-    drawerId: "DRW-001",
-  },
-  {
-    id: "S002",
-    timestamp: "2026-04-25T14:25:00Z",
-    type: "warning",
-    message: "Přístup zamítnut – neautorizovaná karta I9J0K1L2",
-    drawerId: "DRW-001",
-  },
-  {
-    id: "S003",
-    timestamp: "2026-04-25T09:10:00Z",
-    type: "error",
-    message: "Detekován incident – pokus o vniknutí neznámou kartou Q7R8S9T0",
-    drawerId: "DRW-002",
-  },
-  {
-    id: "S004",
-    timestamp: "2026-04-24T16:45:00Z",
-    type: "info",
+    event: "REMOTE_UNLOCK",
+    type: "success",
+    level: "access",
     message: "Odemčeno na dálku",
-    drawerId: "DRW-003",
+    timestamp: "2026-04-24T16:45:00Z",
+    cardId: "null",
   },
   {
     id: "S005",
-    timestamp: "2026-04-24T10:00:00Z",
-    type: "info",
-    message: "Karta přidána – U1V2W3X4",
     drawerId: "DRW-003",
+    event: "CONFIG_UPDATE",
+    type: "info",
+    level: "system",
+    message: "Karta přidána – U1V2W3X4",
+    timestamp: "2026-04-24T10:00:00Z",
+    cardId: "null",
   },
 ];
+
