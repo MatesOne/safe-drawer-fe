@@ -19,7 +19,7 @@ interface StoreCtx {
   toasts: Toast[];
 
   fetchDrawers: () => Promise<void>;
-  fetchCards: () => Promise<void>;
+  fetchCards: (id: string) => Promise<void>;
   fetchLogs: () => Promise<void>;
   addDrawer: (drawer: Omit<Drawer, "id" | "createdAt" | "updatedAt">) => string;
   updateDrawer: (id: string, patch: Partial<Drawer>) => void;
@@ -94,9 +94,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // ─── Cards ────────────────────────────────────────────────────────────────
-  const fetchCards = useCallback(async () => {
+  const fetchCards = useCallback(async (drawerId: string) => {
     try {
-      const apiCards = await cardService.getAll();
+      const apiCards = await cardService.getAll(drawerId);
       setCards((prev) => {
         // Smart merge -> mock data and real data !!DON'T REMOVE!!
         const existingIds = new Set(INITIAL_CARDS.map(c => c.id));
