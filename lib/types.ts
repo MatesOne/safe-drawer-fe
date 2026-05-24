@@ -37,19 +37,13 @@ export interface RFIDCard {
   updatedAt: string;
 }
 
-export interface AccessLog {
-  id: string;
-  cardId: string;
-  timestamp: string;
-  result: "success" | "denied" | "incident";
-  incidentType?: "forcedOpening" | "tamper";
-  drawerId: string;
-}
 
-export interface SystemLog {
+export interface Log {
   id: string;
   timestamp: string;
+  level: "system" | "access";
   type: "info" | "warning" | "error" | "success";
+  event: string;
   message: string;
   drawerId: string;
 }
