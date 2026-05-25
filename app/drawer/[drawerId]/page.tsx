@@ -42,6 +42,8 @@ export default function DrawerDetailPage() {
 
   const drawer = drawers.find((d) => d.id === drawerId);
 
+  // fetches 6 times on page load 
+  // todo fix!
   useEffect(() => {
     // 2. Obalení do async funkce, abychom mohli počkat na dokončení
     const loadData = async () => {
