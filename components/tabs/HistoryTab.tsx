@@ -10,24 +10,33 @@ interface Props {
 }
 
 export default function HistoryTab({ drawerId }: Props) {
-  const { accessLogs } = useStore();
-  const logs = [...accessLogs]
-    .filter((l) => l.drawerId === drawerId)
-    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  const incidents = logs.filter((l) => l.result === "incident");
+  const { logs } = useStore();
+  const accessLogs = logs
+    .filter((l) => l.drawerId === drawerId && l.level === "access")
+    .sort(
+      (a, b) =>
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+    );
+
+  const incidents = accessLogs.filter((l) => l.type === "error");
 
   return (
     <div>
-      <h2 className="font-mono font-semibold text-slate-900 mb-5">Historie přístupu</h2>
+      <h2 className="font-mono font-semibold text-slate-900 mb-5">
+        Historie přístupu
+      </h2>
 
       {incidents.length > 0 && (
         <div className="mb-5 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold text-amber-900 text-sm">
-              Detekováno {incidents.length} {incidents.length === 1 ? "incident" : "incidentů"}
+              Detekováno {incidents.length}{" "}
+              {incidents.length === 1 ? "incident" : "incidentů"}
             </p>
-            <p className="text-xs text-amber-700 mt-0.5">Zaznamenány neautorizované pokusy o přístup</p>
+            <p className="text-xs text-amber-700 mt-0.5">
+              Zaznamenány neautorizované pokusy o přístup
+            </p>
           </div>
         </div>
       )}
@@ -53,31 +62,43 @@ export default function HistoryTab({ drawerId }: Props) {
                   key={log.id}
                   className={cn(
                     "transition-colors",
-                    log.result === "incident"
+                    log.type === "error"
                       ? "bg-red-50 hover:bg-red-100"
-                      : "hover:bg-slate-50"
+                      : log.type === "warning"
+                        ? "bg-orange-50 hover:bg-orange-100"
+                        : "hover:bg-slate-50",
                   )}
                 >
-                  <td className="px-4 py-3.5 font-mono text-xs text-slate-400">{fmtDate(log.timestamp)}</td>
-                  <td className="px-4 py-3.5 font-mono text-sm font-semibold text-slate-800">{log.cardId}</td>
+                  <td className="px-4 py-3.5 font-mono text-xs text-slate-400">
+                    {fmtDate(log.timestamp)}
+                  </td>
+                  <td className="px-4 py-3.5 font-mono text-sm font-semibold text-slate-800">
+                    {log.cardId}
+                  </td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-2">
-                      {log.result === "success" && (
+                      {log.type === "success" && (
                         <>
                           <CheckCircle className="w-4 h-4 text-emerald-600" />
-                          <span className="text-sm text-emerald-700 font-medium">Úspěch</span>
+                          <span className="text-sm text-emerald-700 font-medium">
+                            Úspěch
+                          </span>
                         </>
                       )}
-                      {log.result === "denied" && (
+                      {log.type === "warning" && ( // warning is the new "denied"
                         <>
                           <XCircle className="w-4 h-4 text-slate-400" />
-                          <span className="text-sm text-slate-500">Zamítnuto</span>
+                          <span className="text-sm text-slate-500">
+                            Zamítnuto
+                          </span>
                         </>
                       )}
-                      {log.result === "incident" && (
+                      {log.type === "error" && ( // error is the new "incident"
                         <>
                           <AlertCircle className="w-4 h-4 text-red-600" />
-                          <span className="text-sm text-red-700 font-semibold">Incident</span>
+                          <span className="text-sm text-red-700 font-semibold">
+                            Incident
+                          </span>
                         </>
                       )}
                     </div>
