@@ -18,9 +18,14 @@ export default function SettingsTab({ drawer }: Props) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   function handleDelete() {
-    deleteDrawer(drawer.id);
-    addToast(`Šuplík „${drawer.drawerName}" byl smazán.`, "warning");
-    router.push("/");
+    deleteDrawer(drawer.id, drawer.raspberryPiId)
+      .then(() => {
+        addToast(`Šuplík „${drawer.drawerName}“ byl smazán.`, "warning");
+        router.push("/");
+      })
+      .catch(() => {
+        // Chyba je zalogovaná a ošetřená toastem přímo ve storu
+      });
   }
 
   return (
@@ -92,7 +97,7 @@ export default function SettingsTab({ drawer }: Props) {
         onClose={() => setIsDeleteOpen(false)}
         onConfirm={handleDelete}
         title="Smazat šuplík"
-        message={`Opravdu chcete trvale smazat šuplík „${drawer.drawerName}"? Odstraní se všechny přiřazené karty a záznamy.`}
+        message={`Opravdu chcete trvale smazat šuplík „${drawer.drawerName}“? Odstraní se všechny přiřazené karty a záznamy.`}
         confirmationText={drawer.id}
         actionText="Smazat šuplík"
         isDanger={true}

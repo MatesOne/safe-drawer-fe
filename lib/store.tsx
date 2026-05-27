@@ -23,7 +23,7 @@ interface StoreCtx {
 
   addDrawer: (drawer: Omit<Drawer, "id" | "createdAt" | "updatedAt">) => string;
   updateDrawer: (id: string, patch: Partial<Drawer>) => void;
-  deleteDrawer: (id: string) => void;
+  deleteDrawer: (id: string, raspberryPiId: string) => Promise<void>;
 
   addCard: (card: Omit<RFIDCard, "id" | "createdAt" | "updatedAt">) => void;
   updateCard: (id: string, patch: Partial<RFIDCard>) => void;
@@ -118,10 +118,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
-  const deleteDrawer = useCallback((id: string) => {
-    setDrawers((prev) => prev.filter((d) => d.id !== id));
-    setCards((prev) => prev.filter((c) => c.drawerId !== id));
-    setLogs((prev) => prev.filter((l) => l.drawerId !== id));
+  const deleteDrawer = useCallback(async (id: string, raspberryPiId: string) => {
+    try {
+      await deviceService.delete(raspberryPiId);
+      setDrawers((prev) => prev.filter((d) => d.id !== id));
+      setCards((prev) => prev.filter((c) => c.drawerId !== id));
+      setLogs((prev) => prev.filter((l) => l.drawerId !== id));
+    } catch (error) {
+      console.error("Chyba při mazání šuplíku na BE:", error);
+      addToast("Nepodařilo se smazat šuplík ze serveru", "error");
+      throw error;
+    }
   }, []);
 
   // ─── Cards ────────────────────────────────────────────────────────────────

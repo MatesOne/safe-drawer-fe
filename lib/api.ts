@@ -67,6 +67,20 @@ export const deviceService = {
 
     return response.json();
   },
+
+  /**
+   * Deletes a device from the backend database
+   */
+  async delete(raspberryPiId: string) {
+    const response = await fetch(`${API_BASE}/devices`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ raspberryPiId }),
+    });
+    if (!response.ok) throw new Error("Failed to delete device");
+
+    return response.json();
+  },
 };
 
 export const cardService = {
