@@ -92,7 +92,7 @@ export default function SettingsTab({ drawer }: Props) {
         onClose={() => setIsDeleteOpen(false)}
         onConfirm={handleDelete}
         title="Smazat šuplík"
-        message={`Opravdu chcete trvale smazat šuplík „${drawer.name}"? Odstraní se všechny přiřazené karty a záznamy.`}
+        message={`Opravdu chcete trvale smazat šuplík „${drawer.drawerName}"? Odstraní se všechny přiřazené karty a záznamy.`}
         confirmationText={drawer.id}
         actionText="Smazat šuplík"
         isDanger={true}
