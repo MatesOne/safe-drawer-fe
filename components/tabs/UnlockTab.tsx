@@ -12,7 +12,7 @@ interface Props {
 }
 
 export default function UnlockTab({ drawer }: Props) {
-  const { updateDrawer, addAccessLog, addSystemLog, addToast } = useStore();
+  const { updateDrawer, addToast } = useStore();
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -22,18 +22,7 @@ export default function UnlockTab({ drawer }: Props) {
     setTimeout(() => {
       const newLocked = !drawer.isLocked;
       updateDrawer(drawer.id, { isLocked: newLocked });
-      addAccessLog({
-        cardId: "remote_unlock",
-        timestamp: new Date().toISOString(),
-        result: "success",
-        drawerId: drawer.id,
-      });
-      addSystemLog({
-        timestamp: new Date().toISOString(),
-        type: "info",
-        message: newLocked ? "Zamčeno na dálku" : "Odemčeno na dálku",
-        drawerId: drawer.id,
-      });
+
       addToast(
         `Šuplík byl úspěšně ${newLocked ? "zamčen" : "odemčen"}.`,
         "success"
@@ -84,7 +73,7 @@ export default function UnlockTab({ drawer }: Props) {
           <p className="text-xl font-semibold text-slate-800 mb-1">
             {drawer.isLocked ? "Zámek je zamčen" : "Zámek je odemčen"}
           </p>
-          <p className="text-sm text-slate-400">{drawer.name}</p>
+          <p className="text-sm text-slate-400">{drawer.drawerName}</p>
         </div>
 
         {/* Action button */}
@@ -119,7 +108,7 @@ export default function UnlockTab({ drawer }: Props) {
         onClose={() => setIsAuthOpen(false)}
         onConfirm={handleAction}
         title={drawer.isLocked ? "Odemknout zámek" : "Zamknout zámek"}
-        message={`Opravdu chcete ${drawer.isLocked ? "odemknout" : "zamknout"} šuplík „${drawer.name}"? Akce bude zaznamenána v historii.`}
+        message={`Opravdu chcete ${drawer.isLocked ? "odemknout" : "zamknout"} šuplík „${drawer.drawerName}"? Akce bude zaznamenána v historii.`}
         confirmationText={drawer.id}
         actionText="Potvrdit"
         isDanger={false}

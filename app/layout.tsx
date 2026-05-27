@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import Navbar from "@/components/Navbar";
 import ToastContainer from "@/components/ToastContainer";
