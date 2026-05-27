@@ -9,7 +9,15 @@ import { deviceService } from "@/lib/api";
 
 interface Props {
   isOpen: boolean;
+  isEdit?: boolean;
   onClose: () => void;
+  drawerId?: string;
+  defaultValues?: {
+    name: string;
+    location: string;
+    description: string;
+    isLocked: boolean;
+  };
 }
 
 export default function AddDrawerModal({ isOpen, onClose }: Props) {

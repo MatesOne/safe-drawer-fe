@@ -27,7 +27,7 @@ export default function AddCardModal({
   cardRecordId,
   defaultValues,
 }: Props) {
-  const { cards, addCard, updateCard, addToast, addSystemLog } = useStore();
+  const { cards, addCard, updateCard, addToast } = useStore();
   const [cardId, setCardId] = useState(defaultValues?.cardId || "");
   const [note, setNote] = useState(defaultValues?.note || "");
   const [isAuthorized, setIsAuthorized] = useState(
@@ -52,28 +52,29 @@ export default function AddCardModal({
     return e;
   }
 
+  //todo fix this 
   function handleSubmit() {
-    const errs = validate();
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs);
-      return;
-    }
-    const trimmedId = cardId.trim().toUpperCase();
+    // const errs = validate();
+    // if (Object.keys(errs).length > 0) {
+    //   setErrors(errs);
+    //   return;
+    // }
+    // const trimmedId = cardId.trim().toUpperCase();
 
-    if (isEdit && cardRecordId) {
-      updateCard(cardRecordId, { note: note.trim(), isAuthorized });
-      addToast(`Karta ${trimmedId} byla aktualizována.`, "success");
-    } else {
-      addCard({ cardId: trimmedId, note: note.trim(), isAuthorized, drawerId });
-      addSystemLog({
-        timestamp: new Date().toISOString(),
-        type: "info",
-        message: `Karta přidána – ${trimmedId}`,
-        drawerId,
-      });
-      addToast(`Karta ${trimmedId} byla registrována.`, "success");
-    }
-    onClose();
+    // if (isEdit && cardRecordId) {
+    //   updateCard(cardRecordId, { note: note.trim(), isAuthorized });
+    //   addToast(`Karta ${trimmedId} byla aktualizována.`, "success");
+    // } else {
+    //   addCard({ cardId: trimmedId, note: note.trim(), isAuthorized, drawerId });
+    //   addLog({
+    //     timestamp: new Date().toISOString(),
+    //     type: "info",
+    //     message: `Karta přidána – ${trimmedId}`,
+    //     drawerId,
+    //   });
+    //   addToast(`Karta ${trimmedId} byla registrována.`, "success");
+    // }
+    // onClose();
   }
 
   return (
